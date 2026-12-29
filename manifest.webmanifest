@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "name": "Forja — Calculadora de Encantamentos",
+  "short_name": "Forja",
+  "description": "Calcule a ordem dos encantamentos na bigorna do Minecraft Java.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c1110",
+  "theme_color": "#131c19",
+  "prefer_related_applications": false,
+  "categories": [
+    "utilities",
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "./pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
