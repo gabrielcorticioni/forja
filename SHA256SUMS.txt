@@ -1,1 +1,2 @@
-6ea6accb57a3588fc4488f240ea25a7dad00dd65aaeaa79f830da0af6ad68712  downloads/Forja.exe
+d41528653d1b34caba82a9119c4b3fca874af8d3738d027ffe8dc2469cf7d9cd  downloads/Forja-1.1.2.exe
+d41528653d1b34caba82a9119c4b3fca874af8d3738d027ffe8dc2469cf7d9cd  downloads/Forja.exe

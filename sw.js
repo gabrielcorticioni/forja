@@ -2,9 +2,9 @@
 'use strict';
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = 'forja-pages:' + new URL(SCOPE).pathname + ':';
-const CACHE = CACHE_PREFIX + 'v3';
+const CACHE = CACHE_PREFIX + 'v4';
 const ASSETS = [
-  'index.html','optimizer.js','icons.js','pwa.js','manifest.webmanifest',
+  'index.html','optimizer.js?v=1.1.2','icons.js?v=1.1.2','pwa.js?v=1.1.2','manifest.webmanifest',
   'pwa-192.png','pwa-512.png','pwa-maskable.png'
 ].map(path=>new URL(path,SCOPE).href);
 const SHELL=new URL('index.html',SCOPE).href;
@@ -32,14 +32,17 @@ self.addEventListener('fetch',event=>{
   const clean=url.origin+url.pathname;
   if(request.mode==='navigate'&&(clean===ROOT||clean===SHELL)){
     event.respondWith((async ()=>{
-      const cached=await caches.match(SHELL,{cacheName:CACHE});
-      return cached||fetch(request);
+      try {
+        const fresh=await fetch(request,{cache:'no-store'});
+        if(fresh.ok)return fresh;
+      } catch {}
+      return (await caches.match(SHELL,{cacheName:CACHE}))||Response.error();
     })());
     return;
   }
-  if(!ASSET_SET.has(clean))return;
+  if(!ASSET_SET.has(url.href))return;
   event.respondWith((async ()=>{
-    const cached=await caches.match(clean,{cacheName:CACHE});
+    const cached=await caches.match(url.href,{cacheName:CACHE});
     return cached||fetch(request);
   })());
 });

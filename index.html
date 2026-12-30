@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Forja — Calculadora de encantamentos</title>
+<title>Forja 1.1.2 — Calculadora de encantamentos</title>
 <meta name="description" content="Planeje os encantamentos no Minecraft Java e encontre a menor soma de níveis de XP na bigorna.">
 <style>
 :root{color-scheme:dark;--bg:#0c1110;--panel:#131c19;--surface:#192622;--line:#2a3933;--muted:#91a49a;--text:#edf7ef;--green:#89e8ac;--deep:#153f29;--gold:#efc675;--purple:#cfb2ff;--radius:14px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -34,7 +34,7 @@
 .history-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.history-actions .register{flex:1;background:#234b30;border-color:#3e7550;color:#d4ffe1}.history-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px}.history-list li{border:1px solid var(--line);border-radius:8px;background:#16241a;padding:10px;overflow-wrap:anywhere}.history-list .history-num{font-size:12px;color:var(--green);font-weight:700}.history-list .history-ops{font-size:13px;color:#d8e5dc;line-height:1.4;margin:4px 0}.history-list .history-out{font-size:12px;color:var(--muted)}.history-jump{margin-top:10px;width:100%}
 @media(max-width:400px){.equipment-icon{width:48px;height:48px}.equipment-icon .shield-face{width:24px;height:44px;background-size:128px 128px;background-position:-2px -2px}.history-controls{grid-template-columns:1fr}}
 /* Installation helpers, without changing the calculator layout. */
-.top{gap:10px}.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+.release-version{font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--muted);margin-left:2px;white-space:nowrap}.top{gap:10px}.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
 .pwa-install{text-decoration:none;justify-content:center;white-space:nowrap;display:flex;align-items:center;gap:7px;font-size:14px}.pwa-install[hidden]{display:none}
 @media(max-width:600px){.top-actions{gap:6px}.top-actions .edition{display:none}.pwa-install{font-size:13px;padding:8px 10px}}
 /* Level selection stays compact and uses the existing palette. */
@@ -63,7 +63,7 @@
 </head>
 <body>
 <div class="shell">
-<header class="top"><div class="brand"><span class="logo" aria-hidden="true">⚒</span>Forja<span style="color:var(--green)">.</span></div><div class="top-actions"><div class="edition">Minecraft Java · Survival</div><a class="btn accent pwa-install" id="download-app" href="./downloads/Forja.exe" download="Forja.exe" aria-label="Baixar Forja.exe para Windows 64 bits">Baixar app (.exe)</a></div></header>
+<header class="top"><div class="brand"><span class="logo" aria-hidden="true">⚒</span>Forja<span style="color:var(--green)">.</span><span class="release-version">v1.1.2</span></div><div class="top-actions"><div class="edition">Minecraft Java · Survival</div><a class="btn accent pwa-install" id="download-app" href="./downloads/Forja-1.1.2.exe" download="Forja-1.1.2.exe" aria-label="Baixar Forja 1.1.2 para Windows 64 bits">Baixar app (.exe)</a></div></header>
 <section class="hero"><div><h1>Calculadora de encantamentos</h1><p>Escolha o item, os encantamentos atuais e os níveis desejados. Descubra a combinação mais barata na bigorna, sem desperdício de XP.</p></div><div class="rule">✓ Limite de 39 níveis por etapa</div></section>
 <main class="layout">
 <aside class="panel left" aria-label="Configurar o item">
@@ -107,8 +107,8 @@
 <footer class="foot"><span>Livros individuais nos níveis indicados, sem penalidade anterior. Não considera a montagem dos livros a partir de vários livros de nível baixo. Sem reparos ou renomeações.<br>Forja é um projeto independente, não oficial.<br>App Windows portátil, não assinado digitalmente. Verifique o arquivo antes de executar.<br>*XP bruto assume que você recupera exatamente os pontos necessários entre as operações partindo do nível 0.</span><a href="https://minecraft.wiki/w/Anvil_mechanics" target="_blank" rel="noreferrer">Mecânica da bigorna · Minecraft Wiki</a></footer>
 </div>
 <div id="toast" class="toast" role="status">Ordem copiada!</div>
-<script src="optimizer.js"></script>
-<script src="icons.js"></script>
+<script src="optimizer.js?v=1.1.2"></script>
+<script src="icons.js?v=1.1.2"></script>
 <script>
 'use strict';
 const {ENCHANTS,ITEM,conflicts,label,levels,descriptions,upgradeBooks,penalty,solve,estimatePrior,normalizeHistory,replayHistory,combineHistory}=Forge;
@@ -310,6 +310,6 @@ $('copy').addEventListener('click',async()=>{
 });
 render();
 </script>
-<script src="./pwa.js"></script>
+<script src="./pwa.js?v=1.1.2"></script>
 </body>
 </html>

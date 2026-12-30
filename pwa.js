@@ -1,7 +1,12 @@
-/* Keep the online calculator available offline. The download link is a normal file link. */
+/* Update the offline calculation shell automatically once the new service worker takes over. */
 (function(){
   'use strict';
   if('serviceWorker' in navigator&&window.isSecureContext){
-    navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+    const wasControlled=!!navigator.serviceWorker.controller;
+    let reloading=false;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      if(wasControlled&&!reloading){reloading=true;window.location.reload()}
+    });
+    navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
   }
 })();
