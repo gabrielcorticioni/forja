@@ -37,6 +37,24 @@
 .top{gap:10px}.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
 .pwa-install{text-decoration:none;justify-content:center;white-space:nowrap;display:flex;align-items:center;gap:7px;font-size:14px}.pwa-install[hidden]{display:none}
 @media(max-width:600px){.top-actions{gap:6px}.top-actions .edition{display:none}.pwa-install{font-size:13px;padding:8px 10px}}
+/* Level selection stays compact and uses the existing palette. */
+.ench-row{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.ench-row .ench-main{width:100%}.ench-row .ench-desc{display:block}
+.ench-row .have{grid-column:2;grid-row:1;min-height:52px}
+.levels-row{grid-column:1/-1;display:grid;gap:7px;padding:9px 11px 11px;border-top:1px solid #ffffff12}
+.level-field{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:9px;color:#b9cabc;font-size:12px;font-weight:650;min-width:0}
+.level-options{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.level-chip{display:inline-flex;align-items:center;justify-content:center;min-width:31px;min-height:29px;border:1px solid #3d5147;border-radius:7px;background:#19261f;color:#b4cabe;padding:4px 9px;font-size:12px;line-height:1.2;font-weight:750;cursor:pointer;transition:background .15s,border-color .15s}
+.level-chip:hover:not(:disabled){background:#243d30;border-color:#78bb91;color:#e8faee}
+.level-chip[aria-pressed="true"]{background:#234831;border-color:#80d8a0;color:#b7f4cb;box-shadow:inset 0 0 0 1px #80d8a025}
+.level-field.current .level-chip[aria-pressed="true"]{background:#29465b;border-color:#83b1dd;color:#c8e5ff;box-shadow:inset 0 0 0 1px #83b1dd25}
+.level-chip:disabled:not([aria-pressed="true"]){opacity:.36;cursor:not-allowed}.level-chip:focus-visible{outline:2px solid #cae9cb;outline-offset:2px}
+.book-mode{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;margin:-5px 0 16px;cursor:pointer}.book-mode input{accent-color:var(--green)}.level-done{color:var(--green);font-size:12px;margin-left:auto}
+.history-checks .level-field{display:flex;flex-wrap:wrap;justify-content:space-between;min-width:100%;gap:6px}
+.history-checks .level-field>span:first-child{flex:1}
+.history-book-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:9px;margin:7px 0;color:#b9cabc;font-size:13px}
+.history-add{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.history-add select{flex:1;width:auto;min-width:90px}.history-add #h-extra-level{min-width:0;flex:0 1 auto}.history-add #h-extra-level[hidden]{display:none}.history-extra{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0;color:#b9cabc;font-size:12px}
+@media(max-width:380px){.level-field{grid-template-columns:42px minmax(0,1fr);gap:5px}.level-options{gap:4px}.level-chip{min-width:29px;padding:4px 6px}}
 </style>
 <meta name="theme-color" content="#131c19">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -46,15 +64,15 @@
 <body>
 <div class="shell">
 <header class="top"><div class="brand"><span class="logo" aria-hidden="true">⚒</span>Forja<span style="color:var(--green)">.</span></div><div class="top-actions"><div class="edition">Minecraft Java · Survival</div><a class="btn accent pwa-install" id="download-app" href="./downloads/Forja.exe" download="Forja.exe" aria-label="Baixar Forja.exe para Windows 64 bits">Baixar app (.exe)</a></div></header>
-<section class="hero"><div><h1>Calculadora de encantamentos</h1><p>Escolha o item e os livros no nível máximo. Descubra a combinação mais barata na bigorna, sem desperdício de XP.</p></div><div class="rule">✓ Limite de 39 níveis por etapa</div></section>
+<section class="hero"><div><h1>Calculadora de encantamentos</h1><p>Escolha o item, os encantamentos atuais e os níveis desejados. Descubra a combinação mais barata na bigorna, sem desperdício de XP.</p></div><div class="rule">✓ Limite de 39 níveis por etapa</div></section>
 <main class="layout">
 <aside class="panel left" aria-label="Configurar o item">
 <div class="sectiontitle"><h2>Escolha o item</h2></div>
 <div id="tabs" class="tabs" role="group" aria-label="Categoria"></div>
 <div id="items" class="itemgrid"></div>
 <div class="divider"></div>
-<div class="sectiontitle"><h2>Encantamentos máximos</h2><div class="buttonset"><button id="preset" class="btn accent">Recomendados</button><button id="clear" class="btn">Limpar</button></div></div>
-<div style="margin:-7px 0 12px" class="sub">Clique no encantamento para adicionar. Use “Já tenho” se estiver aplicado no item.</div>
+<div class="sectiontitle"><h2>Encantamentos</h2><div class="buttonset"><button id="preset" class="btn accent">Recomendados</button><button id="clear" class="btn">Limpar</button></div></div>
+<div style="margin:-7px 0 12px" class="sub">Clique para selecionar um encantamento. Marque “Já tenho” e escolha o nível atual; ajuste o nível final desejado.</div>
 <div class="settings">
 <div class="settings-top"><label for="prior">Trabalhos anteriores na bigorna</label></div>
 <div class="settings-summary" aria-live="polite"><strong id="prior-count">0 trabalhos</strong><span class="penalty-chip" id="penalty">Penalidade +0</span></div>
@@ -79,59 +97,106 @@
 </div>
 <div class="resultbody">
 <section id="history" class="history-panel" aria-label="Histórico detalhado da bigorna" hidden></section>
-<div class="shop" id="shopping"></div>
+<div class="shop" id="shopping"></div><label class="book-mode"><input type="checkbox" id="final-books"> Usar apenas livros no nível final desejado</label>
 <div class="sectiontitle"><h2>Ordem na bigorna</h2><button class="btn copy" id="copy">Copiar ordem</button></div>
 <p class="hint" style="margin:-7px 0 15px">Respeite os lados em cada etapa. Use o resultado da etapa indicada quando aparecer uma referência.</p>
 <div id="steps" class="steps"></div>
 </div>
 </section>
 </main>
-<footer class="foot"><span>Livros novos individuais no nível máximo, sem penalidade anterior. Sem reparos ou renomeações.<br>Forja é um projeto independente, não oficial.<br>App Windows portátil, não assinado digitalmente. Verifique o arquivo antes de executar.<br>*XP bruto assume que você recupera exatamente os pontos necessários entre as operações partindo do nível 0.</span><a href="https://minecraft.wiki/w/Anvil_mechanics" target="_blank" rel="noreferrer">Mecânica da bigorna · Minecraft Wiki</a></footer>
+<footer class="foot"><span>Livros individuais nos níveis indicados, sem penalidade anterior. Não considera a montagem dos livros a partir de vários livros de nível baixo. Sem reparos ou renomeações.<br>Forja é um projeto independente, não oficial.<br>App Windows portátil, não assinado digitalmente. Verifique o arquivo antes de executar.<br>*XP bruto assume que você recupera exatamente os pontos necessários entre as operações partindo do nível 0.</span><a href="https://minecraft.wiki/w/Anvil_mechanics" target="_blank" rel="noreferrer">Mecânica da bigorna · Minecraft Wiki</a></footer>
 </div>
 <div id="toast" class="toast" role="status">Ordem copiada!</div>
 <script src="optimizer.js"></script>
 <script src="icons.js"></script>
 <script>
 'use strict';
-const {ENCHANTS,ITEM,conflicts,label,penalty,solve,estimatePrior,normalizeHistory,replayHistory,combineHistory}=Forge;
+const {ENCHANTS,ITEM,conflicts,label,levels,descriptions,upgradeBooks,penalty,solve,estimatePrior,normalizeHistory,replayHistory,combineHistory}=Forge;
 const $=id=>document.getElementById(id);
 const categories=['Ferramentas','Armaduras','Combate','Outros'];
 let cat='Ferramentas',item='pickaxe',metric='levels',currentPlan=null;
 let states={},historySelection={};
-try {const stored=JSON.parse(localStorage.getItem('forja-v1')||'{}'); for(const id of Object.keys(ITEM)){let s=stored[id]; if(s&&Array.isArray(s.selected)&&Array.isArray(s.existing))states[id]={selected:s.selected.filter(e=>ITEM[id].available.includes(e)),existing:s.existing.filter(e=>ITEM[id].available.includes(e)),priorMode:(['separate','combined','history','0','1','2','3','4','5','6'].includes(s.priorMode)?s.priorMode:(Number(s.prior)>0?String(Math.min(6,Math.max(0,Math.floor(Number(s.prior))))):'separate')),history:normalizeHistory(s.history,ITEM[id].available)}} }catch{}
-const state=()=>states[item]||(states[item]={selected:[...ITEM[item].preset],existing:[],priorMode:'separate',history:normalizeHistory(null)});
+try {
+ const stored=JSON.parse(localStorage.getItem('forja-v1')||'{}');
+ for(const id of Object.keys(ITEM)){
+  let old=stored[id];if(!old)continue;
+  const allowed=ITEM[id].available,existing=levels(old.existing,allowed),selected=levels(old.selected,allowed);
+  for(const [e,l] of Object.entries(existing))selected[e]=Math.max(l,selected[e]||0);
+  states[id]={selected,existing,finalBooks:!!old.finalBooks,priorMode:['separate','combined','history','0','1','2','3','4','5','6'].includes(old.priorMode)?old.priorMode:(Number(old.prior)>0?String(Math.min(6,Math.max(0,Math.floor(Number(old.prior))))):'separate'),history:normalizeHistory(old.history,existing)};
+ }
+}catch{}
+const state=()=>states[item]||(states[item]={selected:levels(ITEM[item].preset),existing:{},finalBooks:false,priorMode:'separate',history:normalizeHistory(null,{})});
 function persist(){try{localStorage.setItem('forja-v1',JSON.stringify(states))}catch{}}
 function selectItem(id){item=id;cat=ITEM[id].category;render();}
+function resetHistoryForChange(s){
+ if(s.history.ops.length&&!confirm('Alterar o que já está aplicado reinicia as etapas do histórico detalhado. Continuar?'))return false;
+ s.history=normalizeHistory(null,s.existing);delete historySelection[item];return true;
+}
 function pickEnchant(id,already){
- const s=state(),list=already?s.existing:s.selected;
- if(list.includes(id)){list.splice(list.indexOf(id),1);if(already&&!s.selected.includes(id))s.selected.push(id);render();return;}
- if(!already&&s.existing.some(e=>e===id||conflicts(e,id,item)))return;
- s.selected=s.selected.filter(e=>e!==id&&!conflicts(e,id,item));
- if(already){s.existing=s.existing.filter(e=>e!==id&&!conflicts(e,id,item));s.existing.push(id)}else{s.selected.push(id)}
+ const s=state(),owned=s.existing[id],selected=s.selected[id];
+ if(already){
+  if(Object.keys(s.existing).some(e=>conflicts(e,id,item))||!resetHistoryForChange(s))return;
+  if(owned)delete s.existing[id];
+  else{s.existing[id]=1;s.selected[id]=selected||ENCHANTS[id][1];for(const e of Object.keys(s.selected))if(conflicts(e,id,item))delete s.selected[e]}
+ }else{
+  if(owned||Object.keys(s.existing).some(e=>conflicts(e,id,item)))return;
+  if(selected)delete s.selected[id];
+  else{for(const e of Object.keys(s.selected))if(conflicts(e,id,item))delete s.selected[e];s.selected[id]=ENCHANTS[id][1]}
+ }
  render();
+}
+const romans=['—','I','II','III','IV','V'];
+function levelButtons(id,kind,level,min=1,max=ENCHANTS[id][1],disabled=false,start=1){
+ const heading=kind==='current'?'nível atual':kind==='target'?'nível final':kind==='history-base'?'nível inicial':kind==='history-book'?'nível do livro histórico':'nível do livro extra';
+ return '<div class="level-options" role="group" aria-label="'+ENCHANTS[id][0]+' — '+heading+'">'+Array.from({length:max-start+1},(_,i)=>i+start).map(l=>'<button type="button" class="level-chip" data-level-kind="'+kind+'" data-level-id="'+id+'" data-level-value="'+l+'" aria-label="'+(l===0?'Nenhum':romans[l])+'" aria-pressed="'+(l===level)+'" '+(disabled||l<min?'disabled':'')+'>'+(l===0?'—':romans[l])+'</button>').join('')+'</div>';
+}
+function levelSelector(id,kind,level,min=1){return '<div class="level-field '+kind+'"><span>'+(kind==='current'?'Atual':'Final')+'</span>'+levelButtons(id,kind,level,min)+'</div>'}
+function historyBaseSelector(id,s,disabled){
+ const max=s.existing[id],value=s.history.base[id]||0;
+ if(ENCHANTS[id][1]===1)return '<label class="level-field"><span>'+ENCHANTS[id][0]+'</span><input type="checkbox" data-history-base="'+id+'" aria-label="'+ENCHANTS[id][0]+' no estado inicial" '+(value?'checked ':'')+(disabled?'disabled':'')+'></label>';
+ return '<div class="level-field"><span>'+ENCHANTS[id][0]+'</span>'+levelButtons(id,'history-base',value,0,max,disabled,0)+'</div>';
+}
+function historyBookSelector(id,s){return '<div class="history-book-row"><span>'+ENCHANTS[id][0]+'</span>'+(ENCHANTS[id][1]>1?levelButtons(id,'history-book',s.history.bookLevels[id]||s.existing[id]):'')+'</div>'}
+function setExtraLevel(id){const field=$('h-extra-level');if(!field)return;field.dataset.value=1;field.hidden=ENCHANTS[id][1]===1;field.innerHTML=field.hidden?'':levelButtons(id,'extra',1);}
+function handleLevelClick(b){
+ const s=state(),kind=b.dataset.levelKind,id=b.dataset.levelId,l=Number(b.dataset.levelValue);
+ if(b.getAttribute('aria-pressed')==='true')return;
+ if(kind==='extra'){const f=$('h-extra-level');f.dataset.value=l;f.querySelectorAll('.level-chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));return}
+ if(kind==='current'){if(!resetHistoryForChange(s))return;s.existing[id]=l;s.selected[id]=Math.max(l,s.selected[id]||l)}
+ else if(kind==='target'){s.selected[id]=l}
+ else if(kind==='history-base'&&!s.history.ops.length){if(l)s.history.base[id]=l;else delete s.history.base[id];delete historySelection[item]}
+ else if(kind==='history-book'&&!s.history.ops.length){s.history.bookLevels[id]=l}
+ else return;
+ render();
+ if(kind==='history-book')document.querySelector('.history-add')?.closest('details')?.setAttribute('open','');
+ const button=document.querySelector('[data-level-kind="'+kind+'"][data-level-id="'+id+'"][data-level-value="'+l+'"]');button?.focus({preventScroll:true});
 }
 function render(){
  const s=state();persist();
  $('tabs').innerHTML=categories.map(c=>'<button data-cat="'+c+'" class="'+(c===cat?'active':'')+'" aria-pressed="'+(c===cat)+'">'+c+'</button>').join('');
  $('items').innerHTML=Object.entries(ITEM).filter(([id,v])=>v.category===cat).map(([id,v])=>'<button class="item '+(item===id?'selected':'')+'" data-item="'+id+'" aria-pressed="'+(item===id)+'">'+ForgeIcons.icon(id)+''+v.name+'</button>').join('');
  $('enchants').innerHTML=ITEM[item].available.map(id=>{
-   const e=ENCHANTS[id],owned=s.existing.includes(id),selected=s.selected.includes(id),blocked=s.existing.some(z=>conflicts(z,id,item));return '<div class="ench-row '+(owned?'existing':selected?'chosen':'')+'"><button class="ench-main" data-ench="'+id+'" aria-pressed="'+(selected||owned)+'" '+(blocked||owned?'disabled':'')+'><span class="check">'+(owned||selected?'✓':'')+'</span><span><span class="ench-name">'+label(id)+(e[5]?'<small title="'+e[5]+'">• especial</small>':'')+'</span><span class="ench-desc">'+(blocked?'Incompatível com encantamento que você já possui.':e[3])+'</span></span></button><button class="have" data-existing="'+id+'" aria-pressed="'+owned+'" '+(blocked?'disabled':'')+' title="'+(owned?'Marcar como livro necessário':'Marcar como já aplicado')+'">'+(owned?'Aplicado ✓':'Já tenho')+'</button></div>'
+   const e=ENCHANTS[id],owned=s.existing[id]||0,selected=s.selected[id]||0,blocked=Object.keys(s.existing).some(z=>conflicts(z,id,item));
+   const target=Math.max(owned,selected),active=!!target;
+   return '<div class="ench-row '+(owned?'existing':selected?'chosen':'')+'"><button class="ench-main" data-ench="'+id+'" aria-pressed="'+active+'" '+(blocked||owned?'disabled':'')+'><span class="check">'+(active?'✓':'')+'</span><span><span class="ench-name">'+e[0]+(e[5]?'<small title="'+e[5]+'">• especial</small>':'')+'</span><span class="ench-desc">'+(blocked?'Incompatível com encantamento que você já possui.':e[3])+'</span></span></button><button class="have" data-existing="'+id+'" aria-pressed="'+!!owned+'" '+(blocked?'disabled':'')+' title="'+(owned?'Remover o nível atual':'Marcar como já aplicado')+'">'+(owned?'Já tenho ✓':'Já tenho')+'</button>'+
+   (active&&e[1]>1?'<div class="levels-row">'+(owned?levelSelector(id,'current',owned):'')+levelSelector(id,'target',target,Math.max(owned,1))+(owned===target?'<span class="level-done">✓ Já atingido</span>':'')+'</div>':'')+'</div>'
  }).join('');
- const prior=estimatePrior(s.existing,s.priorMode,s.history);
+ const prior=estimatePrior(s.existing,s.priorMode,s.history,item);
  $('prior').value=s.priorMode;
  $('prior-count').textContent=(prior===null?(s.priorMode==='history'?'Histórico incompleto':'Sem estimativa'):prior===1?'1 trabalho':prior+' trabalhos')+(['separate','combined'].includes(s.priorMode)&&prior!==null?' (estim.)':'');
  $('penalty').textContent=prior===null?'Penalidade pendente':'Penalidade +'+penalty(prior)+' níveis';
- $('prior-note').textContent=s.priorMode==='separate'?'Estima um trabalho para cada encantamento já aplicado por livro individual. A mesa não aumenta a penalidade.':s.priorMode==='combined'?'Estima a menor penalidade possível ao combinar os livros já aplicados. Se o histórico foi diferente, use o valor manual.':s.priorMode==='history'?'O histórico calcula a penalidade do resultado real de cada operação. Marque os encantamentos já aplicados e registre as etapas no painel de histórico.':'Usa o valor informado. Trabalhos equivalentes da bigorna podem diferir do número de cliques, após combinar livros.';
+ $('prior-note').textContent=s.priorMode==='separate'?'Estima um trabalho por encantamento atual aplicado por livro. Upgrades anteriores podem aumentar a penalidade; confira pelo histórico ou valor manual.':s.priorMode==='combined'?'Estima a menor penalidade usando livros no nível atual. Se você fez upgrades anteriormente, use o histórico ou valor manual.':s.priorMode==='history'?'O histórico calcula a penalidade do resultado real de cada operação. Marque os encantamentos já aplicados e registre as etapas no painel de histórico.':'Usa o valor informado. Trabalhos equivalentes da bigorna podem diferir do número de cliques, após combinar livros.';
  document.querySelectorAll('[data-metric]').forEach(b=>{b.classList.toggle('active',metric===b.dataset.metric);b.setAttribute('aria-pressed',metric===b.dataset.metric)});
+ $('final-books').checked=s.finalBooks;
  renderHistory();
  renderPlan();
 }
 function historyNodeName(n){
  if(n.id==='item')return ITEM[item].name+' (item inicial)';
- if(n.id.startsWith('b-'))return 'Livro: '+label(n.enchants[0]);
+ if(n.id.startsWith('b-'))return 'Livro: '+descriptions(n.enchants)[0];
  return (n.kind==='item'?ITEM[item].name:'Livro')+' da etapa '+n.number;
 }
-function historyNodeDescription(n){return n.enchants.length?n.enchants.map(label).join(' + '):'Sem encantamentos'}
+function historyNodeDescription(n){return Object.keys(n.enchants).length?descriptions(n.enchants).join(' + '):'Sem encantamentos'}
 function historyOption(n){return '<option value="'+n.id+'">'+historyNodeName(n)+(n.id.startsWith('b-')?'':' · '+historyNodeDescription(n))+' [+'+penalty(n.h)+']</option>'}
 function selectionFor(replay){
  const sel=historySelection[item]||(historySelection[item]={left:'item',right:''});
@@ -140,14 +205,14 @@ function selectionFor(replay){
  if(!possible.some(n=>n.id===sel.right))sel.right=possible[0]?.id||'';
  return sel;
 }
-function updateHistoryPreview(replay=replayHistory(state().existing,state().history)){
+function updateHistoryPreview(replay=replayHistory(state().existing,state().history,item)){
  const sel=selectionFor(replay),left=$('h-left'),right=$('h-right'),preview=$('h-preview'),register=$('h-register');
  if(!left||!right||!preview||!register)return;
  left.value=sel.left;
  const possible=replay.pool.filter(n=>n.kind==='book'&&n.id!==sel.left);
  right.innerHTML=possible.length?possible.map(historyOption).join(''):'<option value="">Nenhum livro disponível</option>';
  right.value=sel.right;
- const operation=combineHistory(replay.pool.find(n=>n.id===sel.left),replay.pool.find(n=>n.id===sel.right),replay.steps.length+1);
+ const operation=combineHistory(replay.pool.find(n=>n.id===sel.left),replay.pool.find(n=>n.id===sel.right),replay.steps.length+1,item);
  const blocked=!!replay.error||replay.complete||!!operation.error;
  left.disabled=!!replay.error||replay.complete;right.disabled=left.disabled||!possible.length;register.disabled=blocked;
  preview.classList.toggle('error',!replay.complete&&!!operation.error);
@@ -157,14 +222,15 @@ function renderHistory(){
  const s=state(),panel=$('history');
  const open=s.priorMode==='history';
  panel.hidden=!open;if(!open)return;
- const replay=replayHistory(s.existing,s.history),hasSteps=s.history.ops.length>0;
- const baseText=s.history.base.filter(id=>s.existing.includes(id));
- const status=replay.error?'Histórico inconsistente: '+replay.error+' Desfaça uma etapa ou reinicie.':replay.complete?'Histórico completo · '+replay.item.h+' trabalhos equivalentes · penalidade +'+penalty(replay.item.h)+' · '+replay.total+' níveis já gastos nas etapas registradas.':'Faltam aplicar: '+replay.missing.map(label).join(', ')+'.';
+ const replay=replayHistory(s.existing,s.history,item),hasSteps=s.history.ops.length>0;
+ const baseText=descriptions(s.history.base),owned=Object.keys(s.existing);
+ const status=replay.error?'Histórico inconsistente: '+replay.error+' Desfaça uma etapa ou reinicie.':replay.complete?'Histórico completo · '+replay.item.h+' trabalhos equivalentes · penalidade +'+penalty(replay.item.h)+' · '+replay.total+' níveis já gastos nas etapas registradas.':'Faltam aplicar: '+replay.missing.map(id=>label(id,s.existing[id])).join(', ')+'.';
  panel.innerHTML='<div class="history-title"><h2>Histórico detalhado</h2><button class="btn" type="button" data-history-reset '+(!hasSteps?'disabled':'')+'>Reiniciar etapas</button></div><p>Marque como “Já tenho” tudo que já está no item. Reproduza a ordem que você realmente utilizou, inclusive as uniões entre livros.</p>'+
  '<div class="history-status '+(replay.error?'error':replay.complete?'complete':'')+'" aria-live="polite">'+status+'</div>'+
- '<details class="history-base" '+(!hasSteps?'open':'')+'><summary>Estado inicial: '+(baseText.length?baseText.map(label).join(', '):'item sem encantamentos')+' · +'+penalty(s.history.work)+'</summary><div class="sub">Marque os encantamentos que já existiam antes das etapas registradas (por exemplo, da mesa). A penalidade inicial é 0 para item novo ou encantado apenas na mesa.</div>'+
- '<div class="history-checks">'+(s.existing.length?s.existing.map(id=>'<label><input type="checkbox" data-history-base="'+id+'" '+(baseText.includes(id)?'checked ':'')+(hasSteps?'disabled':'')+'>'+label(id)+'</label>').join(''):'<span class="sub">Nenhum encantamento marcado como já aplicado.</span>')+'</div>'+
+ '<details class="history-base" '+(!hasSteps?'open':'')+'><summary>Estado inicial: '+(baseText.length?baseText.join(', '):'item sem encantamentos')+' · +'+penalty(s.history.work)+'</summary><div class="sub">Marque os encantamentos que já existiam antes das etapas registradas (por exemplo, da mesa). A penalidade inicial é 0 para item novo ou encantado apenas na mesa.</div>'+
+ '<div class="history-checks">'+(owned.length?owned.map(id=>historyBaseSelector(id,s,hasSteps)).join(''):'<span class="sub">Nenhum encantamento marcado como já aplicado.</span>')+'</div>'+
  '<label class="history-select-label" for="h-start-work">Trabalhos equivalentes antes do histórico</label><select id="h-start-work" '+(hasSteps?'disabled':'')+'>'+Array.from({length:7},(_,i)=>'<option value="'+i+'" '+(i===s.history.work?'selected':'')+'>'+i+(i===6?'+':'')+' · penalidade +'+penalty(i)+'</option>').join('')+'</select>'+(hasSteps?'<p class="sub">Desfaça todas as etapas para modificar o estado inicial.</p>':'')+'</details>'+
+ (!hasSteps&&owned.length?'<details class="history-base"><summary>Livros disponíveis no histórico</summary><div class="sub">Ajuste o nível dos livros usados na época ou adicione cópias para registrar upgrades.</div>'+owned.filter(id=>(s.history.base[id]||0)<s.existing[id]).map(id=>historyBookSelector(id,s)).join('')+s.history.extra.map((b,i)=>'<div class="history-extra">Livro extra: '+label(b.id,b.level)+' <button class="btn" data-extra-remove="'+i+'">Remover</button></div>').join('')+'<div class="history-add"><select id="h-extra-id" aria-label="Encantamento do livro extra">'+owned.map(id=>'<option value="'+id+'">'+ENCHANTS[id][0]+'</option>').join('')+'</select><div id="h-extra-level" data-value="1" '+(ENCHANTS[owned[0]][1]===1?'hidden':'')+'>'+(ENCHANTS[owned[0]][1]>1?levelButtons(owned[0],'extra',1):'')+'</div><button class="btn" data-extra-add '+(s.history.extra.length>=20?'disabled':'')+'>Adicionar livro</button></div></details>':'')+
  '<div class="history-controls"><div><label class="history-select-label" for="h-left">Esquerda</label><select id="h-left">'+replay.pool.map(historyOption).join('')+'</select></div><div><label class="history-select-label" for="h-right">Direita (livro)</label><select id="h-right"></select></div></div>'+
  '<div class="history-preview" id="h-preview" aria-live="polite"></div><div class="history-actions"><button type="button" class="btn register" id="h-register">Registrar combinação</button><button type="button" class="btn" data-history-undo '+(!hasSteps?'disabled':'')+'>Desfazer última</button></div>'+
  '<ol class="history-list">'+replay.steps.map(st=>'<li><span class="history-num">Etapa '+st.number+' · '+st.cost+' níveis</span><div class="history-ops">Esquerda: '+historyNodeName(st.left)+'<br>Direita: '+historyNodeName(st.right)+'</div><div class="history-out"><b>Resultado:</b> '+historyNodeDescription(st.result)+' · '+st.result.h+(st.result.h===1?' trabalho':' trabalhos')+' · penalidade +'+penalty(st.result.h)+'</div></li>').join('')+'</ol>';
@@ -174,36 +240,43 @@ function openHistory(){
  state().priorMode='history';render();$('history').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function recordHistory(){
- const s=state(),replay=replayHistory(s.existing,s.history),sel=selectionFor(replay);
- const step=combineHistory(replay.pool.find(n=>n.id===sel.left),replay.pool.find(n=>n.id===sel.right),replay.steps.length+1);
+ const s=state(),replay=replayHistory(s.existing,s.history,item),sel=selectionFor(replay);
+ const step=combineHistory(replay.pool.find(n=>n.id===sel.left),replay.pool.find(n=>n.id===sel.right),replay.steps.length+1,item);
  if(replay.error||replay.complete||step.error)return;
  s.history.ops.push({left:sel.left,right:sel.right});
  historySelection[item]=step.result.kind==='book'?{left:replay.item.id,right:step.result.id}:{left:step.result.id,right:''};
  render();
 }
+function booksForMask(plan,mask,itemResult=false){
+ const out=itemResult?{...state().existing}:{};
+ for(let i=0;i<plan.ids.length;i++)if(mask&(1<<i)){const id=plan.ids[i];out[id]=(itemResult?plan.targetLevels:plan.bookLevels)[id]}
+ return out;
+}
 function nodeInfo(ref,plan){
- if(ref==='item')return {title:ITEM[item].name,kind:'item',desc:state().existing.length?'Já tem '+state().existing.map(label).join(' + '):'Item inicial'};
- if(ref.startsWith('step')){const st=plan.steps[Number(ref.slice(4))-1]; const ids=plan.ids.filter((e,i)=>st.mask&(1<<i));return {title:(st.item?ITEM[item].name:'Livro')+' da etapa '+st.number,kind:st.item?'item':'book',desc:(st.item?[...state().existing,...ids]:ids).map(label).join(' + ')}}
- return {title:label(ref),kind:'book',desc:'Livro individual'};
+ if(ref==='item')return {title:ITEM[item].name,kind:'item',desc:Object.keys(state().existing).length?'Já tem '+descriptions(state().existing).join(' + '):'Item inicial'};
+ if(ref.startsWith('step')){const st=plan.steps[Number(ref.slice(4))-1];return {title:(st.item?ITEM[item].name:'Livro')+' da etapa '+st.number,kind:st.item?'item':'book',desc:descriptions(booksForMask(plan,st.mask,st.item)).join(' + ')}}
+ return {title:label(ref,plan.bookLevels[ref]),kind:'book',desc:'Livro individual'};
 }
 function slot(ref,side,plan){const n=nodeInfo(ref,plan);return '<div class="slot '+(n.kind==='book'?'bookslot':'')+'"><small>'+side+'</small><div class="slot-title">'+(n.kind==='book'?'<span class="book-icon"></span>':ForgeIcons.icon(item,true))+n.title+'</div><div class="slot-detail">'+n.desc+'</div></div>'}
 function renderPlan(){
- const s=state(),ids=s.selected.filter(e=>!s.existing.includes(e)),prior=estimatePrior(s.existing,s.priorMode,s.history),plan=prior===null?null:solve(ids,prior,metric);currentPlan=plan;
- $('current').textContent=ITEM[item].name+' · '+(ids.length+s.existing.length)+' encantamento'+(ids.length+s.existing.length===1?'':'s');
- $('status').textContent=plan&&ids.length?'✓ Ordem otimizada':prior===null&&s.priorMode==='history'?'Histórico incompleto':!ids.length?'Aguardando seleção':'Limite excedido';
+ const s=state(),{books,result}=upgradeBooks(s.selected,s.existing,s.finalBooks),ids=Object.keys(books),prior=estimatePrior(s.existing,s.priorMode,s.history,item),plan=prior===null?null:solve(s.selected,prior,metric,s.existing,s.finalBooks);currentPlan=plan;
+ const count=Object.keys({...s.existing,...result}).length;
+ $('current').textContent=ITEM[item].name+' · '+count+' encantamento'+(count===1?'':'s');
+ $('status').textContent=plan&&ids.length?'✓ Ordem otimizada':prior===null&&s.priorMode==='history'?'Histórico incompleto':!ids.length?(count?'✓ Níveis já atingidos':'Aguardando seleção'):'Limite excedido';
  $('status').style.color=plan?'var(--green)':'var(--gold)';
  $('stats').innerHTML=[[s.priorMode==='history'?'Níveis a gastar':'Níveis totais',plan?plan.total:'—'],['Maior etapa (níveis)',plan?plan.peak:'—'],['Operações',plan?plan.steps.length:'—']].map((a,i)=>'<div class="stat '+(i===0?'main':'')+'"><b>'+a[1]+'</b><span>'+a[0]+'</span></div>').join('');
  $('metricHint').textContent=plan&&ids.length?'XP bruto estimado: '+plan.points.toLocaleString('pt-BR')+' pontos · penalidade inicial: +'+penalty(prior)+' · final: +'+penalty(plan.h)+' níveis.': 'Não é necessário acumular todos os níveis de uma vez.';
- $('shopping').innerHTML='<h3>Lista de livros '+(ids.length?'· '+ids.length:'')+'</h3>'+(ids.length?'<div class="chips">'+ids.map(e=>'<span class="chip"><span class="book-icon"></span>'+label(e)+'</span>').join('')+'</div>':'<span class="sub">Nenhum livro necessário.</span>')+(ids.some(e=>ENCHANTS[e][5])?'<div class="warn">Alguns livros especiais não são vendidos por aldeões: '+ids.filter(e=>ENCHANTS[e][5]).map(label).join(', ')+'.</div>':'');
+ $('shopping').innerHTML='<h3>Lista de livros '+(ids.length?'· '+ids.length:'')+'</h3>'+(ids.length?'<div class="chips">'+ids.map(e=>'<span class="chip"><span class="book-icon"></span>'+label(e,books[e])+'</span>').join('')+'</div>':'<span class="sub">Nenhum livro necessário.</span>')+(ids.some(e=>ENCHANTS[e][5])?'<div class="warn">Alguns livros especiais não são vendidos por aldeões: '+ids.filter(e=>ENCHANTS[e][5]).map(e=>label(e,books[e])).join(', ')+'.</div>':'')+(ids.some(id=>books[id]<result[id])?'<div class="sub" style="margin-top:7px">Livros do mesmo nível do item sobem um nível quando aplicados: '+ids.filter(id=>books[id]<result[id]).map(id=>label(id,books[id])+' → '+romans[result[id]]).join(', ')+'.</div>':'');
  $('copy').disabled=!plan||!ids.length;
  if(prior===null&&s.priorMode==='history'){$('steps').innerHTML='<div class="empty"><strong>Complete o histórico</strong>Registre como os encantamentos já aplicados chegaram ao equipamento para descobrir a penalidade inicial. <button type="button" class="btn accent history-jump" data-history-open>Continuar histórico</button></div>';return}
- if(!ids.length){$('steps').innerHTML='<div class="empty"><strong>Selecione os encantamentos</strong>Adicione os livros que deseja aplicar para ver a sequência.</div>';return}
+ if(!ids.length){$('steps').innerHTML='<div class="empty"><strong>'+(count?'Níveis desejados já atingidos':'Selecione os encantamentos')+'</strong>'+(count?'Nenhum livro adicional é necessário.':'Adicione os livros que deseja aplicar para ver a sequência.')+'</div>';return}
  if(!plan){$('steps').innerHTML=prior===null?'<div class="empty"><strong>Não foi possível estimar o histórico</strong>Informe manualmente os trabalhos anteriores para calcular as próximas etapas.</div>':'<div class="empty"><strong>Não existe ordem válida</strong>Com a penalidade inicial usada, alguma etapa ultrapassa 39 níveis. Confira a estimativa ou informe o valor real.</div>';return}
  $('steps').innerHTML=plan.steps.map(st=>{const out=nodeInfo(st.ref,plan);return '<article class="step"><div class="stephead"><span class="stepnum">Etapa '+st.number+' '+(st.item?'· Aplicar ao item':'· Combinar livros')+'</span><span class="cost">'+st.cost+' '+(st.cost===1?'nível':'níveis')+'</span></div><div class="slots">'+slot(st.left,'ESQUERDA',plan)+'<div class="plus" aria-hidden="true">+</div>'+slot(st.right,'DIREITA',plan)+'</div><div class="output"><span class="dot">↳</span><span><b>Resultado '+st.number+':</b> '+out.desc+'</span></div></article>'}).join('');
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.cat){cat=b.dataset.cat;const first=Object.keys(ITEM).find(id=>ITEM[id].category===cat);if(ITEM[item].category!==cat)item=first;render()}
+ if(b.dataset.levelKind){handleLevelClick(b);return}
  if(b.dataset.item)selectItem(b.dataset.item);
  if(b.dataset.ench)pickEnchant(b.dataset.ench,false);
  if(b.dataset.existing)pickEnchant(b.dataset.existing,true);
@@ -212,24 +285,26 @@ document.addEventListener('click',e=>{
  if(b.id==='h-register')recordHistory();
  if(b.hasAttribute('data-history-undo')){state().history.ops.pop();historySelection[item]={};render()}
  if(b.hasAttribute('data-history-reset')){state().history.ops=[];historySelection[item]={};render()}
+ if(b.hasAttribute('data-extra-add')&&!state().history.ops.length){const s=state();if(s.history.extra.length<20)s.history.extra.push({id:$('h-extra-id').value,level:Number($('h-extra-level').dataset.value)});render();document.querySelector('.history-add')?.closest('details')?.setAttribute('open','')}
+ if(b.hasAttribute('data-extra-remove')&&!state().history.ops.length){state().history.extra.splice(Number(b.dataset.extraRemove),1);render();document.querySelector('.history-add')?.closest('details')?.setAttribute('open','')}
 
 });
 $('prior').addEventListener('change',e=>{state().priorMode=e.target.value;render()});
+$('final-books').addEventListener('change',e=>{state().finalBooks=e.target.checked;render()});
 document.addEventListener('change',e=>{
  const t=e.target,s=state();
- if(t.id==='h-left'){const replay=replayHistory(s.existing,s.history);const select=selectionFor(replay);select.left=t.value;updateHistoryPreview(replay)}
- if(t.id==='h-right'){selectionFor(replayHistory(s.existing,s.history)).right=t.value;updateHistoryPreview()}
+ if(t.id==='h-left'){const replay=replayHistory(s.existing,s.history,item);const select=selectionFor(replay);select.left=t.value;updateHistoryPreview(replay)}
+ if(t.id==='h-right'){selectionFor(replayHistory(s.existing,s.history,item)).right=t.value;updateHistoryPreview()}
  if(t.id==='h-start-work'&&!s.history.ops.length){s.history.work=Number(t.value);render()}
- if(t.hasAttribute('data-history-base')&&!s.history.ops.length){const id=t.dataset.historyBase;
-  s.history.base=t.checked?[...new Set([...s.history.base,id])]:s.history.base.filter(e=>e!==id);delete historySelection[item];render()
- }
+ if(t.hasAttribute('data-history-base')&&!s.history.ops.length){const id=t.dataset.historyBase;if(t.checked)s.history.base[id]=1;else delete s.history.base[id];delete historySelection[item];render()}
+ if(t.id==='h-extra-id')setExtraLevel(t.value);
 });
 
-$('preset').addEventListener('click',()=>{let s=state();s.selected=ITEM[item].preset.filter(e=>!s.existing.includes(e)&&!s.existing.some(x=>conflicts(x,e,item)));render()});
-$('clear').addEventListener('click',()=>{state().selected=[];render()});
+$('preset').addEventListener('click',()=>{let s=state();s.selected={...s.existing,...levels(ITEM[item].preset.filter(e=>!Object.keys(s.existing).some(x=>conflicts(x,e,item))))};render()});
+$('clear').addEventListener('click',()=>{state().selected={...state().existing};render()});
 $('copy').addEventListener('click',async()=>{
  const p=currentPlan;if(!p)return;
- const t=ITEM[item].name+' – '+p.total+' níveis no total\n\nLivros: '+p.ids.map(label).join(', ')+'\n\n'+p.steps.map(st=>st.number+'. '+nodeInfo(st.left,p).title+' + '+nodeInfo(st.right,p).title+' = '+st.cost+' níveis\nResultado: '+nodeInfo(st.ref,p).desc).join('\n');
+ const t=ITEM[item].name+' – '+p.total+' níveis no total\n\nLivros: '+descriptions(p.bookLevels).join(', ')+'\n\n'+p.steps.map(st=>st.number+'. '+nodeInfo(st.left,p).title+' + '+nodeInfo(st.right,p).title+' = '+st.cost+' níveis\nResultado: '+nodeInfo(st.ref,p).desc).join('\n');
  try{await navigator.clipboard.writeText(t);$('toast').textContent='Ordem copiada!'}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy');$('toast').textContent='Ordem copiada!'}catch{$('toast').textContent='Não foi possível copiar.'}a.remove()}
  $('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2000);
 });

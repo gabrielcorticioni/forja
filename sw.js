@@ -2,7 +2,7 @@
 'use strict';
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = 'forja-pages:' + new URL(SCOPE).pathname + ':';
-const CACHE = CACHE_PREFIX + 'v1';
+const CACHE = CACHE_PREFIX + 'v3';
 const ASSETS = [
   'index.html','optimizer.js','icons.js','pwa.js','manifest.webmanifest',
   'pwa-192.png','pwa-512.png','pwa-maskable.png'
